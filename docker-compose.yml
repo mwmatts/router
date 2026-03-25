@@ -1,0 +1,17 @@
+services:
+  router:
+    build: .
+    image: router:latest
+    restart: on-failure
+    env_file: .env
+    environment:
+      KIOS_DB_PATH: /data/kios.db
+      KIOS_SOURCE: /kios
+    volumes:
+      - kios_data:/data
+      - /home/matt/alte/kios:/kios:ro
+    network_mode: host
+
+volumes:
+  kios_data:
+    external: true
