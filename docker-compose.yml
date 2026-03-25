@@ -7,9 +7,11 @@ services:
     environment:
       KIOS_DB_PATH: /data/kios.db
       KIOS_SOURCE: /kios
+      LEDGER_SOURCE: /ledger
     volumes:
       - kios_data:/data
       - /home/matt/alte/kios:/kios:ro
+      - /home/matt/alte/ledger:/ledger:ro
     network_mode: host
 
 volumes:

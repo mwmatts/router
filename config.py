@@ -5,6 +5,7 @@ TELEGRAM_BOT_TOKEN = os.environ["ROUTER_TELEGRAM_BOT_TOKEN"]
 CORTEXSHELL_URL = os.environ.get("CORTEXSHELL_URL", "http://localhost:8100")
 KIOS_DB_PATH = Path(os.environ.get("KIOS_DB_PATH", "/data/kios.db"))
 KIOS_SOURCE = os.environ.get("KIOS_SOURCE", "/kios")
+LEDGER_SOURCE = os.environ.get("LEDGER_SOURCE", "/ledger")
 
 # KIOS module compatibility — db.py, evaluator.py, tis_runner.py import these from 'config'
 DB_PATH = KIOS_DB_PATH

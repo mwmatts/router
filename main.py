@@ -26,7 +26,7 @@ import sqlite3
 import requests
 from datetime import datetime, timezone
 
-from config import CORTEXSHELL_URL, KIOS_DB_PATH, KIOS_SOURCE, TELEGRAM_BOT_TOKEN
+from config import CORTEXSHELL_URL, KIOS_DB_PATH, KIOS_SOURCE, LEDGER_SOURCE, TELEGRAM_BOT_TOKEN
 
 # ── KIOS module imports (via bind-mounted source) ─────────────────────────────
 sys.path.insert(0, KIOS_SOURCE)
@@ -35,6 +35,10 @@ import evaluator
 import transcript
 import gcal
 import tis_runner
+
+# ── Ledger module import (via bind-mounted source) ────────────────────────────
+sys.path.insert(0, LEDGER_SOURCE)
+import ledger as ledger_module
 
 logging.basicConfig(
     level=logging.INFO,
@@ -71,10 +75,12 @@ HELP_TEXT = (
     "<b>Governed Actions</b>\n"
     "  /broadcast &lt;msg&gt; — send message to all channels\n"
     "                     (requires CortexShell authorization)\n\n"
+    "<b>Ledger</b>\n"
+    "  /recall &lt;query&gt;  — search past KIOS evaluations\n"
+    "  /channels        — top channels by evaluation count\n\n"
     "<b>Agents (coming soon)</b>\n"
     "  /research &lt;query&gt; — Scout: deep research\n"
     "  /build &lt;task&gt;    — Builder: execute a task\n"
-    "  /recall &lt;query&gt;  — Ledger: knowledge recall\n"
 )
 
 
@@ -640,7 +646,13 @@ def cmd_build(chat_id: int, args: str) -> None:
 
 
 def cmd_recall(chat_id: int, args: str) -> None:
-    send(chat_id, "📚 <b>Ledger</b> — knowledge recall agent\n\n<i>Not yet built. Coming in a future build.</i>")
+    result = ledger_module.recall(args, KIOS_DB_PATH)
+    send(chat_id, result)
+
+
+def cmd_channels(chat_id: int) -> None:
+    result = ledger_module.stats_by_channel(KIOS_DB_PATH)
+    send(chat_id, result)
 
 
 # ── Dispatch ──────────────────────────────────────────────────────────────────
@@ -704,6 +716,7 @@ def dispatch(chat_id: int, text: str) -> None:
         "/research": lambda: cmd_research(chat_id, args),
         "/build": lambda: cmd_build(chat_id, args),
         "/recall": lambda: cmd_recall(chat_id, args),
+        "/channels": lambda: cmd_channels(chat_id),
     }
 
     handler = handlers.get(cmd)
